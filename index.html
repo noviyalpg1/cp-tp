@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Analisis CP → TP & ATP | Kurikulum Merdeka</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0f2557;
+    --navy-mid: #1a3a7a;
+    --blue: #2563eb;
+    --blue-light: #3b82f6;
+    --accent: #f59e0b;
+    --accent-light: #fef3c7;
+    --surface: #f8faff;
+    --surface2: #eef2ff;
+    --border: #dde4f5;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --white: #ffffff;
+    --success: #10b981;
+    --error: #ef4444;
+    --shadow: 0 4px 24px rgba(15,37,87,0.10);
+    --shadow-lg: 0 8px 40px rgba(15,37,87,0.16);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+ 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+ 
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #1e4db0 100%);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(245,158,11,0.18) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 10%;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(59,130,246,0.22) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 32px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative; z-index: 1;
+  }
+  .header-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--accent), #f97316);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 16px rgba(245,158,11,0.4);
+    flex-shrink: 0;
+  }
+  .header-text h1 {
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+  .header-text p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    font-weight: 400;
+    margin-top: 3px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.85);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+ 
+  /* MAIN LAYOUT */
+  .main-layout {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+ 
+  /* SIDEBAR / FORM */
+  .sidebar {
+    position: sticky;
+    top: 20px;
+  }
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-header span { font-size: 16px; }
+  .card-header h2 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .card-body { padding: 20px; }
+ 
+  .section-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--surface2);
+  }
+ 
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+  .form-group label .req { color: var(--error); }
+  .form-control {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    background: var(--white);
+  }
+  textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.5;
+  }
+  select.form-control {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+ 
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+ 
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 18px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: var(--white);
+    box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(37,99,235,0.45);
+  }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-accent {
+    background: linear-gradient(135deg, var(--accent), #f97316);
+    color: var(--white);
+    box-shadow: 0 4px 14px rgba(245,158,11,0.35);
+  }
+  .btn-accent:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(245,158,11,0.45); }
+  .btn-outline {
+    background: var(--white);
+    color: var(--navy);
+    border: 1.5px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--blue); color: var(--blue); background: var(--surface2); }
+  .btn-danger {
+    background: var(--white);
+    color: var(--error);
+    border: 1.5px solid #fca5a5;
+  }
+  .btn-danger:hover { background: #fef2f2; }
+  .btn-success {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: var(--white);
+    box-shadow: 0 4px 14px rgba(16,185,129,0.3);
+  }
+  .btn-success:hover { transform: translateY(-1px); }
+ 
+  .btn-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .btn-group .btn-primary { grid-column: span 2; }
+ 
+  /* PREVIEW AREA */
+  .preview-area { min-height: 400px; }
+  .preview-card .card-header {
+    background: linear-gradient(135deg, #0c1e4a 0%, var(--navy-mid) 100%);
+  }
+  .preview-header-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+  }
+  .icon-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.8);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 5px;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.22); color: white; }
+ 
+  /* EMPTY STATE */
+  .empty-state {
+    padding: 64px 32px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .empty-state .empty-icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+  .empty-state h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+    opacity: 0.5;
+  }
+  .empty-state p { font-size: 13px; opacity: 0.6; line-height: 1.6; }
+ 
+  /* RESULT CONTENT */
+  #result-content {
+    padding: 28px;
+    display: none;
+  }
+  .result-title {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .result-title h2 {
+    font-family: 'Lora', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 3px solid var(--navy);
+    padding-bottom: 10px;
+    display: inline-block;
+  }
+ 
+  .identity-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 32px;
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border-left: 4px solid var(--navy);
+  }
+  .identity-row {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 13px;
+  }
+  .identity-label {
+    font-weight: 700;
+    color: var(--navy);
+    min-width: 110px;
+    flex-shrink: 0;
+  }
+  .identity-value { color: var(--text); }
+ 
+  /* TABLE */
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    min-width: 700px;
+  }
+  thead tr {
+    background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+    color: var(--white);
+  }
+  thead th {
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,0.1);
+  }
+  thead th:last-child { border-right: none; }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:nth-child(even) { background: var(--surface); }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  tbody td:last-child { border-right: none; }
+  .kode-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: var(--white);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+  .rowspan-cell {
+    font-weight: 600;
+    color: var(--navy);
+    background: var(--surface2) !important;
+  }
+ 
+  /* ATP SECTION */
+  .atp-section {
+    margin-top: 8px;
+  }
+  .atp-title {
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--navy);
+  }
+  .atp-list {
+    list-style: none;
+    counter-reset: atp-counter;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .atp-item {
+    counter-increment: atp-counter;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--blue);
+    transition: all 0.2s;
+  }
+  .atp-item:hover { border-left-color: var(--accent); background: var(--accent-light); }
+  .atp-num {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: var(--white);
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .atp-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+    padding-top: 3px;
+  }
+  .atp-code {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--blue);
+    white-space: nowrap;
+    padding-top: 5px;
+    flex-shrink: 0;
+  }
+ 
+  /* LOADING */
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,37,87,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .loading-overlay.active { display: flex; }
+  .loading-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 40px 48px;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    max-width: 320px;
+  }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 4px solid var(--surface2);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .loading-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    animation: pulse-text 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse-text { 0%,100%{opacity:0.5} 50%{opacity:1} }
+ 
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .toast {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 260px;
+    max-width: 340px;
+    animation: slideIn 0.3s ease;
+    font-size: 13px;
+  }
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .toast.success { border-left: 4px solid var(--success); }
+  .toast.error { border-left: 4px solid var(--error); }
+  .toast.info { border-left: 4px solid var(--blue); }
+  .toast-icon { font-size: 18px; flex-shrink: 0; }
+  .toast-msg { font-weight: 500; color: var(--text); flex: 1; }
+ 
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    .main-layout { grid-template-columns: 340px 1fr; }
+  }
+  @media (max-width: 860px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    /* On tablet/mobile: result first, form below */
+    .preview-area { order: -1; }
+    .identity-grid { grid-template-columns: 1fr; }
+    #result-content { padding: 20px; }
+  }
+  @media (max-width: 600px) {
+    .header-inner { padding: 18px 16px; gap: 12px; }
+    .header-badge { display: none; }
+    .main-layout { padding: 16px; gap: 16px; }
+    .card-body { padding: 16px; }
+    .btn-group .btn-primary { grid-column: span 2; }
+    .btn { min-height: 48px; }
+    .toast-container { bottom: 16px; right: 16px; left: 16px; }
+    .toast { min-width: unset; }
+  }
+  @media (max-width: 480px) and (orientation: landscape) {
+    .main-layout { grid-template-columns: 1fr 1fr; }
+    .preview-area { order: -1; }
+    .sidebar { order: 1; }
+  }
+ 
+  /* EXPORT MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,37,87,0.55);
+    backdrop-filter: blur(6px);
+    z-index: 1500;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-box {
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(15,37,87,0.28);
+    width: 100%;
+    max-width: 480px;
+    overflow: hidden;
+    animation: modalIn 0.28s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes modalIn {
+    from { transform: scale(0.88) translateY(20px); opacity: 0; }
+    to   { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .modal-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    padding: 22px 24px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .modal-header-icon {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .modal-header-text h3 {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 3px;
+  }
+  .modal-header-text p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.62);
+    line-height: 1.4;
+  }
+  .modal-close {
+    margin-left: auto;
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: rgba(255,255,255,0.7);
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+    flex-shrink: 0;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.25); color: white; }
+  .modal-body { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .export-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--white);
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+  }
+  .export-option:hover {
+    border-color: var(--blue);
+    background: var(--surface2);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(37,99,235,0.12);
+  }
+  .export-option.pdf:hover { border-color: #dc2626; background: #fff5f5; box-shadow: 0 6px 20px rgba(220,38,38,0.12); }
+  .export-option.word:hover { border-color: #2563eb; background: #eff6ff; box-shadow: 0 6px 20px rgba(37,99,235,0.12); }
+  .export-option.print:hover { border-color: #7c3aed; background: #f5f3ff; box-shadow: 0 6px 20px rgba(124,58,237,0.12); }
+  .export-opt-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .export-opt-icon.pdf  { background: linear-gradient(135deg, #fca5a5, #ef4444); }
+  .export-opt-icon.word { background: linear-gradient(135deg, #93c5fd, #2563eb); }
+  .export-opt-icon.print{ background: linear-gradient(135deg, #c4b5fd, #7c3aed); }
+  .export-opt-info { flex: 1; }
+  .export-opt-info strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .export-opt-info span {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+  .export-opt-arrow {
+    font-size: 18px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+  .export-option:hover .export-opt-arrow { transform: translateX(4px); color: var(--blue); }
+  .modal-footer {
+    padding: 0 24px 20px;
+    text-align: center;
+  }
+  .modal-footer button {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .modal-footer button:hover { background: var(--surface2); color: var(--text); }
+ 
+  /* Print */
+  @media print {
+    header, .sidebar, .preview-header-actions, .atp-item:hover { display: block !important; }
+    .main-layout { display: block; }
+    #result-content { display: block !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+ 
+<header>
+  <div class="header-inner">
+    <div class="header-icon">📋</div>
+    <div class="header-text">
+      <h1>Generator Analisis CP → TP & ATP</h1>
+      <p>Kurikulum Merdeka · Panduan BSKAP</p>
+    </div>
+ 
+  </div>
+</header>
+ 
+<div class="main-layout">
+  <!-- SIDEBAR FORM -->
+  <aside class="sidebar">
+    <div class="card">
+      <div class="card-header">
+        <span>👤</span>
+        <h2>Identitas & Data</h2>
+      </div>
+      <div class="card-body">
+        <div class="section-title">Identitas Guru & Sekolah</div>
+ 
+        <div class="form-group">
+          <label>Nama Guru <span class="req">*</span></label>
+          <input type="text" id="nama" class="form-control" placeholder="Nama lengkap guru">
+        </div>
+        <div class="form-group">
+          <label>Mata Pelajaran <span class="req">*</span></label>
+          <input type="text" id="mapel" class="form-control" placeholder="cth: IPAS, Matematika, B. Indonesia">
+        </div>
+        <div class="form-group">
+          <label>Sekolah <span class="req">*</span></label>
+          <input type="text" id="sekolah" class="form-control" placeholder="Nama sekolah">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fase <span class="req">*</span></label>
+            <select id="fase" class="form-control">
+              <option value="">Pilih</option>
+              <option value="A">Fase A</option>
+              <option value="B">Fase B</option>
+              <option value="C">Fase C</option>
+              <option value="D">Fase D</option>
+              <option value="E">Fase E</option>
+              <option value="F">Fase F</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Kelas <span class="req">*</span></label>
+            <select id="kelas" class="form-control">
+              <option value="">Pilih</option>
+              <option value="1">Kelas 1</option>
+              <option value="2">Kelas 2</option>
+              <option value="3">Kelas 3</option>
+              <option value="4">Kelas 4</option>
+              <option value="5">Kelas 5</option>
+              <option value="6">Kelas 6</option>
+              <option value="7">Kelas 7</option>
+              <option value="8">Kelas 8</option>
+              <option value="9">Kelas 9</option>
+              <option value="10">Kelas 10</option>
+              <option value="11">Kelas 11</option>
+              <option value="12">Kelas 12</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Semester <span class="req">*</span></label>
+          <select id="semester" class="form-control">
+            <option value="">Pilih</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+          </select>
+        </div>
+ 
+        <hr class="divider">
+        <div class="section-title">Data Capaian Pembelajaran</div>
+ 
+        <div class="form-group">
+          <label>Elemen CP <span class="req">*</span></label>
+          <input type="text" id="elemen" class="form-control" placeholder="cth: Pemahaman IPAS, Keterampilan Proses">
+        </div>
+        <div class="form-group">
+          <label>Capaian Pembelajaran (CP) <span class="req">*</span></label>
+          <textarea id="cp" class="form-control" placeholder="Tempelkan teks CP dari dokumen resmi Kemendikbudristek..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Jumlah TP yang Dihasilkan <span class="req">*</span></label>
+          <select id="jumlah_tp" class="form-control">
+            <option value="2">2 Tujuan Pembelajaran</option>
+            <option value="3" selected>3 Tujuan Pembelajaran</option>
+            <option value="4">4 Tujuan Pembelajaran</option>
+            <option value="5">5 Tujuan Pembelajaran</option>
+          </select>
+        </div>
+ 
+        <hr class="divider">
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-generate" onclick="generateAnalysis()">
+            🔍 Generate Analisis
+          </button>
+          <button class="btn btn-outline" id="btn-copy" onclick="copyResult()" disabled>
+            📋 Copy
+          </button>
+          <button class="btn btn-outline" id="btn-print" onclick="openExportModal()" disabled>
+            🖨️ Cetak / Unduh
+          </button>
+          <button class="btn btn-danger" onclick="resetForm()">
+            🔄 Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+ 
+  <!-- PREVIEW AREA -->
+  <main class="preview-area">
+    <div class="card preview-card">
+      <div class="card-header">
+        <span>📊</span>
+        <h2>Hasil Analisis</h2>
+        <div class="preview-header-actions">
+          <button class="icon-btn" id="action-copy" onclick="copyResult()" style="display:none">📋 Salin</button>
+          <button class="icon-btn" id="action-print" onclick="openExportModal()" style="display:none">🖨️ Cetak / Unduh</button>
+        </div>
+      </div>
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>Belum Ada Hasil Analisis</h3>
+        <p>Lengkapi form identitas dan data CP di sebelah kiri,<br>kemudian klik tombol <strong>Generate Analisis</strong>.</p>
+      </div>
+      <div id="result-content">
+        <!-- Generated content goes here -->
+      </div>
+    </div>
+  </main>
+</div>
+ 
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="export-modal" onclick="handleModalOverlayClick(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-header-icon">🖨️</div>
+      <div class="modal-header-text">
+        <h3>Cetak atau Unduh</h3>
+        <p>Pilih format output yang diinginkan</p>
+      </div>
+      <button class="modal-close" onclick="closeExportModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <button class="export-option pdf" onclick="handleModalAction('pdf')">
+        <div class="export-opt-icon pdf">📄</div>
+        <div class="export-opt-info">
+          <strong>Unduh PDF</strong>
+          <span>File PDF siap cetak, ukuran A4 portrait. Memuat judul, identitas, tabel, dan ATP.</span>
+        </div>
+        <span class="export-opt-arrow">›</span>
+      </button>
+      <button class="export-option word" onclick="handleModalAction('word')">
+        <div class="export-opt-icon word">📝</div>
+        <div class="export-opt-info">
+          <strong>Unduh Word (.doc)</strong>
+          <span>Dokumen Microsoft Word yang bisa diedit kembali, format tabel profesional.</span>
+        </div>
+        <span class="export-opt-arrow">›</span>
+      </button>
+      <button class="export-option print" onclick="handleModalAction('print')">
+        <div class="export-opt-icon print">🖨️</div>
+        <div class="export-opt-info">
+          <strong>Cetak Langsung</strong>
+          <span>Buka dialog cetak browser untuk mencetak atau menyimpan sebagai PDF.</span>
+        </div>
+        <span class="export-opt-arrow">›</span>
+      </button>
+    </div>
+    <div class="modal-footer">
+      <button onclick="closeExportModal()">Batal</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loading">
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <div class="loading-text">Sedang Menganalisis CP...</div>
+    <div class="loading-sub" id="loading-sub">Mengidentifikasi kompetensi</div>
+  </div>
+</div>
+ 
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+ 
+<script>
+// ============================================================
+// CLAUDE API INTEGRATION
+// ============================================================
+const MODEL = "claude-sonnet-4-20250514";
+ 
+async function callClaude(prompt) {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 1000,
+      system: `Kamu adalah ahli kurikulum Kurikulum Merdeka Indonesia yang sangat berpengalaman dalam merancang Tujuan Pembelajaran (TP) berdasarkan Capaian Pembelajaran (CP) mengikuti panduan BSKAP (Badan Standar, Kurikulum, dan Asesmen Pendidikan). Tugas kamu adalah menganalisis CP dan menurunkan menjadi TP dan ATP secara sistematis dan profesional.
+ 
+PENTING: Selalu jawab HANYA dengan JSON valid, tanpa teks tambahan apapun, tanpa markdown code block, langsung objek JSON.`,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  if (!response.ok) throw new Error(`API error: ${response.status}`);
+  const data = await response.json();
+  return data.content.map(b => b.type === "text" ? b.text : "").join("");
+}
+ 
+// ============================================================
+// MAIN GENERATE FUNCTION
+// ============================================================
+let lastResult = null;
+ 
+async function generateAnalysis() {
+  const fields = { nama, mapel, sekolah, fase, kelas, semester, elemen, cp, jumlah_tp };
+  const values = {};
+  let missing = [];
+ 
+  for (const [key, _] of Object.entries(fields)) {
+    const el = document.getElementById(key);
+    const v = el ? el.value.trim() : '';
+    if (!v && key !== 'jumlah_tp') missing.push(key);
+    values[key] = v;
+  }
+  values.jumlah_tp = document.getElementById('jumlah_tp').value;
+ 
+  if (missing.length > 0) {
+    showToast('Lengkapi semua field yang wajib diisi!', 'error');
+    return;
+  }
+ 
+  setLoading(true);
+ 
+  const loadingMessages = [
+    'Mengidentifikasi kompetensi...',
+    'Menganalisis konten materi...',
+    'Menurunkan Tujuan Pembelajaran...',
+    'Menyusun Alur Tujuan Pembelajaran...',
+    'Memvalidasi sesuai BSKAP...'
+  ];
+  let msgIdx = 0;
+  const msgInterval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % loadingMessages.length;
+    document.getElementById('loading-sub').textContent = loadingMessages[msgIdx];
+  }, 1200);
+ 
+  const kodeElemen = values.elemen.trim().charAt(0).toUpperCase();
+  const jumlah = parseInt(values.jumlah_tp);
+ 
+  const prompt = `Analisis CP berikut dan hasilkan ${jumlah} Tujuan Pembelajaran (TP) beserta ATP untuk Kurikulum Merdeka.
+ 
+DATA:
+- Mata Pelajaran: ${values.mapel}
+- Fase: ${values.fase}
+- Kelas: ${values.kelas}
+- Semester: ${values.semester}
+- Elemen: ${values.elemen}
+- CP: ${values.cp}
+- Jumlah TP yang diinginkan: ${jumlah}
+ 
+INSTRUKSI:
+1. Identifikasi ${jumlah} kompetensi utama dari CP (kata kerja operasional)
+2. Identifikasi konten/materi untuk setiap kompetensi
+3. Buat ${jumlah} TP yang operasional, terukur, spesifik, menggunakan kata kerja taksonomi Bloom yang sesuai
+4. Setiap TP harus dimulai dengan "Peserta didik mampu..."
+5. Kode TP format: ${kodeElemen}.${values.kelas}.${values.semester}.[NomorUrut]
+6. ATP harus berurutan dari yang paling mendasar ke kompleks
+ 
+Balas HANYA dengan JSON berikut (tanpa teks lain, tanpa backtick):
+{
+  "rows": [
+    {
+      "kompetensi": "...",
+      "konten": "...",
+      "tp": "Peserta didik mampu ...",
+      "kode": "${kodeElemen}.${values.kelas}.${values.semester}.1"
+    }
+  ],
+  "atp": [
+    { "urutan": 1, "tp": "Peserta didik mampu ...", "kode": "${kodeElemen}.${values.kelas}.${values.semester}.1" }
+  ]
+}`;
+ 
+  try {
+    const raw = await callClaude(prompt);
+    let clean = raw.trim().replace(/^```json\n?/, '').replace(/^```\n?/, '').replace(/```$/, '').trim();
+    const parsed = JSON.parse(clean);
+    clearInterval(msgInterval);
+    setLoading(false);
+ 
+    lastResult = { values, parsed };
+    saveToLocalStorage(lastResult);
+    renderResult(values, parsed);
+    enableExportButtons();
+    showToast('Analisis berhasil dibuat! 🎉', 'success');
+ 
+    setTimeout(() => {
+      document.getElementById('result-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 300);
+ 
+  } catch (err) {
+    clearInterval(msgInterval);
+    setLoading(false);
+    console.error(err);
+    showToast('Gagal memproses analisis. Coba lagi.', 'error');
+  }
+}
+ 
+// ============================================================
+// RENDER RESULT
+// ============================================================
+function renderResult(values, parsed) {
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('action-copy').style.display = 'flex';
+  document.getElementById('action-print').style.display = 'flex';
+ 
+  const rows = parsed.rows || [];
+  const atp = parsed.atp || rows.map((r, i) => ({ urutan: i + 1, tp: r.tp, kode: r.kode }));
+ 
+  let tableRows = rows.map(row => `
+    <tr>
+      <td class="rowspan-cell">${escHtml(values.elemen)}</td>
+      <td style="font-size:11.5px;color:#475569;max-width:180px">${escHtml(values.cp.substring(0, 120))}${values.cp.length > 120 ? '...' : ''}</td>
+      <td><strong>${escHtml(row.kompetensi)}</strong></td>
+      <td>${escHtml(row.konten)}</td>
+      <td>${escHtml(row.tp)}</td>
+      <td><span class="kode-badge">${escHtml(row.kode)}</span></td>
+    </tr>
+  `).join('');
+ 
+  let atpItems = atp.map((item, i) => `
+    <li class="atp-item">
+      <div class="atp-num">${item.urutan || i + 1}</div>
+      <div class="atp-text">${escHtml(item.tp)}</div>
+      <div class="atp-code">${escHtml(item.kode)}</div>
+    </li>
+  `).join('');
+ 
+  const html = `
+    <div class="result-title">
+      <h2>Analisis Capaian Pembelajaran<br>Menjadi Tujuan Pembelajaran</h2>
+    </div>
+ 
+    <div class="identity-grid">
+      <div class="identity-row"><span class="identity-label">Nama</span><span class="identity-value">: ${escHtml(values.nama)}</span></div>
+      <div class="identity-row"><span class="identity-label">Mata Pelajaran</span><span class="identity-value">: ${escHtml(values.mapel)}</span></div>
+      <div class="identity-row"><span class="identity-label">Sekolah</span><span class="identity-value">: ${escHtml(values.sekolah)}</span></div>
+      <div class="identity-row"><span class="identity-label">Fase</span><span class="identity-value">: Fase ${escHtml(values.fase)}</span></div>
+      <div class="identity-row"><span class="identity-label">Kelas</span><span class="identity-value">: ${escHtml(values.kelas)}</span></div>
+      <div class="identity-row"><span class="identity-label">Semester</span><span class="identity-value">: ${escHtml(values.semester)}</span></div>
+    </div>
+ 
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Elemen</th>
+            <th>Capaian Pembelajaran</th>
+            <th>Kompetensi</th>
+            <th>Konten</th>
+            <th>Tujuan Pembelajaran</th>
+            <th>Kode TP</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+ 
+    <div class="atp-section">
+      <div class="atp-title">Alur Tujuan Pembelajaran (ATP)</div>
+      <ul class="atp-list">${atpItems}</ul>
+    </div>
+  `;
+ 
+  const rc = document.getElementById('result-content');
+  rc.innerHTML = html;
+  rc.style.display = 'block';
+}
+ 
+// ============================================================
+// EXPORT PDF
+// ============================================================
+async function exportPDF() {
+  if (!lastResult) return;
+  showToast('Menyiapkan PDF...', 'info');
+  const { jsPDF } = window.jspdf;
+  const element = document.getElementById('result-content');
+  try {
+    const canvas = await html2canvas(element, { scale: 1.8, useCORS: true, backgroundColor: '#ffffff' });
+    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 12;
+    const contentW = pageW - margin * 2;
+    const imgH = (canvas.height * contentW) / canvas.width;
+    let y = margin;
+    let remainH = imgH;
+    let srcY = 0;
+    while (remainH > 0) {
+      const sliceH = Math.min(pageH - margin * 2, remainH);
+      const sliceCanvas = document.createElement('canvas');
+      sliceCanvas.width = canvas.width;
+      sliceCanvas.height = (sliceH / contentW) * canvas.width;
+      const ctx = sliceCanvas.getContext('2d');
+      ctx.drawImage(canvas, 0, srcY, canvas.width, sliceCanvas.height, 0, 0, canvas.width, sliceCanvas.height);
+      if (srcY > 0) { pdf.addPage(); y = margin; }
+      pdf.addImage(sliceCanvas.toDataURL('image/jpeg', 0.95), 'JPEG', margin, y, contentW, sliceH);
+      srcY += sliceCanvas.height;
+      remainH -= sliceH;
+    }
+    const fname = `AnalisisCP_${lastResult.values.mapel}_Kelas${lastResult.values.kelas}_Semester${lastResult.values.semester}.pdf`;
+    pdf.save(fname);
+    showToast('PDF berhasil diunduh!', 'success');
+  } catch (e) {
+    console.error(e);
+    showToast('Gagal ekspor PDF.', 'error');
+  }
+}
+ 
+// ============================================================
+// EXPORT WORD (manual HTML → docx via Blob)
+// ============================================================
+function exportWord() {
+  if (!lastResult) return;
+  const { values, parsed } = lastResult;
+  const rows = parsed.rows || [];
+  const atp = parsed.atp || rows.map((r, i) => ({ urutan: i + 1, tp: r.tp, kode: r.kode }));
+ 
+  const tableRows = rows.map(r => `
+    <tr>
+      <td>${escHtml(values.elemen)}</td>
+      <td style="font-size:9pt">${escHtml(values.cp)}</td>
+      <td>${escHtml(r.kompetensi)}</td>
+      <td>${escHtml(r.konten)}</td>
+      <td>${escHtml(r.tp)}</td>
+      <td style="text-align:center"><b>${escHtml(r.kode)}</b></td>
+    </tr>`).join('');
+ 
+  const atpItems = atp.map((item, i) =>
+    `<p style="margin:6px 0;padding-left:20px">${item.urutan || i + 1}. ${escHtml(item.tp)} <b>[${escHtml(item.kode)}]</b></p>`
+  ).join('');
+ 
+  const docHtml = `
+<html xmlns:o='urn:schemas-microsoft-com:office:office'
+  xmlns:w='urn:schemas-microsoft-com:office:word'
+  xmlns='http://www.w3.org/TR/REC-html40'>
+<head><meta charset='utf-8'><title>Analisis CP</title>
+<style>
+  body { font-family: Arial, sans-serif; font-size: 11pt; margin: 2cm; }
+  h2 { text-align: center; font-size: 13pt; text-transform: uppercase; border-bottom: 2px solid #0f2557; padding-bottom: 6px; }
+  .identity { background: #eef2ff; padding: 12px; margin-bottom: 16px; }
+  .identity p { margin: 3px 0; font-size: 10.5pt; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  th { background: #0f2557; color: white; padding: 8px; font-size: 9.5pt; text-align: left; }
+  td { border: 1px solid #ccc; padding: 7px 9px; font-size: 9.5pt; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8faff; }
+  h3 { font-size: 12pt; text-transform: uppercase; border-bottom: 2px solid #0f2557; padding-bottom: 4px; }
+</style></head>
+<body>
+<h2>Analisis Capaian Pembelajaran Menjadi Tujuan Pembelajaran</h2>
+<div class="identity">
+  <p><b>Nama</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${escHtml(values.nama)}</p>
+  <p><b>Mata Pelajaran</b> : ${escHtml(values.mapel)}</p>
+  <p><b>Sekolah</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${escHtml(values.sekolah)}</p>
+  <p><b>Fase</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Fase ${escHtml(values.fase)}</p>
+  <p><b>Kelas</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${escHtml(values.kelas)}</p>
+  <p><b>Semester</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${escHtml(values.semester)}</p>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Elemen</th><th>Capaian Pembelajaran</th><th>Kompetensi</th><th>Konten</th><th>Tujuan Pembelajaran</th><th>Kode TP</th>
+    </tr>
+  </thead>
+  <tbody>${tableRows}</tbody>
+</table>
+<h3>Alur Tujuan Pembelajaran (ATP)</h3>
+${atpItems}
+</body></html>`;
+ 
+  const blob = new Blob([docHtml], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `AnalisisCP_${values.mapel}_Kelas${values.kelas}_Semester${values.semester}.doc`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('File Word berhasil diunduh!', 'success');
+}
+ 
+// ============================================================
+// EXPORT MODAL
+// ============================================================
+function openExportModal() {
+  if (!lastResult) { showToast('Belum ada hasil analisis.', 'error'); return; }
+  document.getElementById('export-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeExportModal() {
+  document.getElementById('export-modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+function handleModalOverlayClick(e) {
+  if (e.target === document.getElementById('export-modal')) closeExportModal();
+}
+function handleModalAction(type) {
+  closeExportModal();
+  if (type === 'pdf')   { setTimeout(exportPDF, 120); }
+  if (type === 'word')  { setTimeout(exportWord, 120); }
+  if (type === 'print') { setTimeout(printResult, 120); }
+}
+// Close modal on Escape key
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeExportModal(); });
+ 
+ 
+function copyResult() {
+  if (!lastResult) return;
+  const { values, parsed } = lastResult;
+  const rows = parsed.rows || [];
+  const atp = parsed.atp || rows.map((r, i) => ({ urutan: i + 1, tp: r.tp, kode: r.kode }));
+  let text = `ANALISIS CAPAIAN PEMBELAJARAN MENJADI TUJUAN PEMBELAJARAN\n\n`;
+  text += `Nama          : ${values.nama}\n`;
+  text += `Mata Pelajaran: ${values.mapel}\n`;
+  text += `Sekolah       : ${values.sekolah}\n`;
+  text += `Fase          : Fase ${values.fase}\n`;
+  text += `Kelas         : ${values.kelas}\n`;
+  text += `Semester      : ${values.semester}\n\n`;
+  text += `TABEL ANALISIS:\n`;
+  rows.forEach(r => {
+    text += `\n[${r.kode}] ${r.tp}\n  Kompetensi: ${r.kompetensi}\n  Konten    : ${r.konten}\n`;
+  });
+  text += `\nALUR TUJUAN PEMBELAJARAN (ATP):\n`;
+  atp.forEach((item, i) => { text += `${item.urutan || i+1}. ${item.tp} [${item.kode}]\n`; });
+  navigator.clipboard.writeText(text).then(() => showToast('Berhasil disalin!', 'success'));
+}
+ 
+function printResult() {
+  window.print();
+}
+ 
+// ============================================================
+// RESET
+// ============================================================
+function resetForm() {
+  ['nama','mapel','sekolah','elemen','cp'].forEach(id => document.getElementById(id).value = '');
+  ['fase','kelas','semester'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('jumlah_tp').value = '3';
+  document.getElementById('result-content').style.display = 'none';
+  document.getElementById('result-content').innerHTML = '';
+  document.getElementById('empty-state').style.display = 'block';
+  document.getElementById('action-copy').style.display = 'none';
+  document.getElementById('action-print').style.display = 'none';
+  disableExportButtons();
+  lastResult = null;
+  showToast('Form berhasil direset.', 'info');
+}
+ 
+// ============================================================
+// HELPERS
+// ============================================================
+function setLoading(show) {
+  document.getElementById('loading').classList.toggle('active', show);
+  document.getElementById('btn-generate').disabled = show;
+}
+ 
+function enableExportButtons() {
+  ['btn-copy','btn-print'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.disabled = false;
+  });
+}
+function disableExportButtons() {
+  ['btn-copy','btn-print'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.disabled = true;
+  });
+}
+ 
+function showToast(msg, type = 'info') {
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="toast-icon">${icons[type]}</span><span class="toast-msg">${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; toast.style.transition = 'all 0.3s'; setTimeout(() => toast.remove(), 300); }, 3500);
+}
+ 
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+ 
+// ============================================================
+// LOCAL STORAGE
+// ============================================================
+function saveToLocalStorage(data) {
+  try { localStorage.setItem('cp_tp_atp_last', JSON.stringify(data)); } catch(e) {}
+}
+function loadFromLocalStorage() {
+  try {
+    const saved = localStorage.getItem('cp_tp_atp_last');
+    if (!saved) return;
+    const data = JSON.parse(saved);
+    if (!data || !data.values) return;
+    const { values } = data;
+    ['nama','mapel','sekolah','elemen','cp'].forEach(id => {
+      if (values[id] && document.getElementById(id)) document.getElementById(id).value = values[id];
+    });
+    ['fase','kelas','semester','jumlah_tp'].forEach(id => {
+      if (values[id] && document.getElementById(id)) document.getElementById(id).value = values[id];
+    });
+    if (data.parsed) {
+      lastResult = data;
+      renderResult(values, data.parsed);
+      enableExportButtons();
+    }
+  } catch(e) {}
+}
+ 
+// Init: load saved data
+window.addEventListener('DOMContentLoaded', () => {
+  loadFromLocalStorage();
+  disableExportButtons();
+});
+</script>
+ 
+<!-- FOOTER -->
+<footer style="background:#fff;border-top:1px solid #e2e8f0;margin-top:32px;box-shadow:0 -4px 6px -1px rgba(0,0,0,0.05);">
+  <div style="max-width:1400px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+    <div style="display:flex;align-items:center;gap:10px;color:#1e293b;">
+      <div style="width:36px;height:36px;background:#2563eb;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;box-shadow:0 4px 10px rgba(37,99,235,0.3);flex-shrink:0;">S</div>
+      <div>
+        <p style="font-weight:800;font-size:16px;line-height:1;color:#1e293b;margin:0;font-family:'Plus Jakarta Sans',sans-serif;">Studiolpg</p>
+        <p style="font-size:11px;color:#94a3b8;margin:4px 0 0;font-family:'Plus Jakarta Sans',sans-serif;">&copy; 2026 Noviyalpg Creative &mdash; Media Pembelajaran Interaktif</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <a href="https://www.instagram.com/noviya.lpg?igsh=MWRlMHBraTc0eGt1bg%3D%3D" target="_blank" title="Instagram"
+        style="width:38px;height:38px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;color:#64748b;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.2s;"
+        onmouseover="this.style.background='#fce7f3';this.style.color='#db2777';this.style.borderColor='#fbcfe8'"
+        onmouseout="this.style.background='#f8fafc';this.style.color='#64748b';this.style.borderColor='#e2e8f0'">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      </a>
+      <a href="https://www.tiktok.com/@noviyalpg?_t=ZS-8tafgg6Eeyl&_r=1" target="_blank" title="TikTok"
+        style="width:38px;height:38px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;color:#64748b;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.2s;"
+        onmouseover="this.style.background='#eff6ff';this.style.color='#0ea5e9';this.style.borderColor='#bae6fd'"
+        onmouseout="this.style.background='#f8fafc';this.style.color='#64748b';this.style.borderColor='#e2e8f0'">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.79 1.53V6.77a4.85 4.85 0 0 1-1.02-.08z"/></svg>
+      </a>
+      <a href="https://www.facebook.com/noviyalpg/" target="_blank" title="Facebook"
+        style="width:38px;height:38px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;color:#64748b;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.2s;"
+        onmouseover="this.style.background='#eef2ff';this.style.color='#4f46e5';this.style.borderColor='#c7d2fe'"
+        onmouseout="this.style.background='#f8fafc';this.style.color='#64748b';this.style.borderColor='#e2e8f0'">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+      </a>
+      <a href="https://s.id/youtube-noviyalpg" target="_blank" title="YouTube"
+        style="width:38px;height:38px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;color:#64748b;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.2s;"
+        onmouseover="this.style.background='#fef2f2';this.style.color='#dc2626';this.style.borderColor='#fca5a5'"
+        onmouseout="this.style.background='#f8fafc';this.style.color='#64748b';this.style.borderColor='#e2e8f0'">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor" stroke="none"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+ 
+</body>
+</html>
